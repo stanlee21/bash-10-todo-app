@@ -213,9 +213,6 @@ cmd_delete() {
     echo "Task $task_id deleted successfully."
 }
 
-# Determine which command the user entered
-command="${1:-list}"
-
 # Initialize task storage before processing commands
 init_storage
 
