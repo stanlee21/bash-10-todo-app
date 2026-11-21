@@ -21,11 +21,14 @@ cmd_help() {
     echo "Usage: ./todo.sh [command]"
     echo ""
     echo "Commands:"
-    echo "  add     Add a new task"
-    echo "  list    Display all tasks"
-    echo "  help    Show this help message"
-    echo "  done    Mark a task as completed"
-    echo "  delete  Delete a task"
+    echo "  add [-p low|medium|high] <title>  Add a new task"
+    echo "  list                              Display all tasks"
+    echo "  done <id>                         Mark a task as completed"
+    echo "  delete <id>                       Delete a task"
+    echo "  help                              Show this help message"
+    echo ""
+    echo "Priority levels: low, medium, high"
+    echo "Default priority: medium"
 }
 
 # Add a new task
@@ -56,6 +59,10 @@ cmd_add() {
 
     # Get the task title
     local title="$*"
+
+    # Remove leading and trailing whitespace
+    title="${title#"${title%%[![:space:]]*}"}"
+    title="${title%"${title##*[![:space:]]}"}"
 
     # Validate priority
     case "$priority" in
@@ -97,11 +104,16 @@ cmd_add() {
     # Save the task with its priority
     printf '%s|todo|%s|%s\n' "$new_id" "$priority" "$title" >> "$DATA_FILE"
 
-    echo "Task added successfully. ID: $new_id"
+    echo "Added task $new_id"
 }
 
 # Display all saved tasks
 cmd_list() {
+    if [[ ! -s "$DATA_FILE" ]]; then
+        echo "Your to-do list is empty. Add a task to get started!"
+        return 0
+    fi
+
     echo "MY TO-DO LIST"
     echo "------------------------------------------------"
 
@@ -122,7 +134,7 @@ cmd_list() {
             print priority "|" $0
         }
     ' "$DATA_FILE" |
-    sort -t'|' -k1,1n |
+    sort -t'|' -k1,1n -k2,2n |
     cut -d'|' -f2- |
     while IFS='|' read -r id status priority title; do
         printf "%-5s %-10s %-10s %s\n" \
@@ -175,7 +187,7 @@ cmd_done() {
 
     mv "$temp_file" "$DATA_FILE"
 
-    echo "Task $task_id marked as completed."
+    echo "Task $task_id done"
 }
 
 # Delete a task
