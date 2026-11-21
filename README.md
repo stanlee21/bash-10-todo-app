@@ -41,4 +41,4 @@ Managing daily tasks can become difficult when there is no simple way to record,
 
 **Tata Stanley Mbajing**
 Frontend Developer  
-Email: [stanleymbajingtata@gmail.com]
+Email: <stanleymbajingtata@gmail.com>
